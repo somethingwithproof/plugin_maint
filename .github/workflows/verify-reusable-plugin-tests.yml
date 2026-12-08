@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   maintenance:
-    uses: Cacti/cacti/.github/workflows/reusable-plugin-tests.yml@ffb092a500f6666df8b8facf5d39eb41ee42f94e
+    uses: somethingwithproof/cacti/.github/workflows/reusable-plugin-tests.yml@ffb092a500f6666df8b8facf5d39eb41ee42f94e
     with:
       plugin_dir: maint
       cacti_ref: e9541b96ae1af47b18c7540aadd54d7b5d78d937
