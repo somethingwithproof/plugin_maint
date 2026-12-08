@@ -1,0 +1,30 @@
+name: Verify the reusable plugin tests
+
+on:
+  push:
+    branches:
+      - ci/verify-reusable-plugin-tests-9157
+
+permissions:
+  contents: read
+
+jobs:
+  maintenance:
+    uses: Cacti/cacti/.github/workflows/reusable-plugin-tests.yml@ffb092a500f6666df8b8facf5d39eb41ee42f94e
+    with:
+      plugin_dir: maint
+      cacti_ref: e9541b96ae1af47b18c7540aadd54d7b5d78d937
+      tools_ref: ffb092a500f6666df8b8facf5d39eb41ee42f94e
+      php_versions: '["8.3"]'
+      e2e_prefix: MAINT
+      plugin_checks: |
+        php tests/bin/validate-manifest.php
+        mysql --defaults-file="$HOME/.my.cnf" cacti -e "UPDATE automation_networks SET enabled=''"
+      test_command: |
+        curl --fail --silent --show-error --output /dev/null "${MAINT_E2E_URL}index.php"
+        "$CACTI_PEST_BIN" --configuration=plugins/maint/phpunit.xml \
+          --coverage-clover="$CACTI_COVERAGE_CLOVER" \
+          --filter='one-time window|registers every hook' \
+          plugins/maint/tests/Unit/CheckScheduleTest.php \
+          plugins/maint/tests/Integration/MaintInstallHooksTest.php
+        test -s "$CACTI_COVERAGE_CLOVER"
